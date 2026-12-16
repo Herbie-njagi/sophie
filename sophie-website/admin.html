@@ -769,7 +769,7 @@ async function api(url, options = {}) {
       const wasLoggedIn = Boolean(adminToken || !$("portalSection").hidden);
       adminToken = null;
       if (wasLoggedIn && !$("portalSection").hidden) {
-        showAuthGate("Your admin session expired. Please sign in again.");
+        showAuthGate();
       }
     }
     throw err;
