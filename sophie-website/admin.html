@@ -1,0 +1,969 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Admin portal for Safari with Sophie.">
+<title>Admin Portal · Safari with Sophie</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+[hidden]{display:none!important}
+:root{--bg:#f4f6f8;--card:#fff;--fg:#17203a;--muted:#545d75;--line:#d9dee8;--red:#b81f34;--sun:#ffb81c;--night:#17203a;--on-night:#f4f6f8;
+--ease:cubic-bezier(0.16,1,0.3,1);
+--display:"Bricolage Grotesque",system-ui,sans-serif;--body:"Figtree",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1426;--card:#19213a;--fg:#eef1f7;--muted:#aab2c8;--line:#303a58;--red:#e0485c;--night:#080c19;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1426;--card:#19213a;--fg:#eef1f7;--muted:#aab2c8;--line:#303a58;--red:#e0485c;--night:#080c19;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 16px/1.55 var(--body);overflow-x:hidden}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+h1,h2,h3{font-family:var(--display);line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.7rem,3.5vw,2.3rem);font-weight:800}
+h2{font-size:1.35rem;font-weight:700}
+h3{font-size:1.1rem;font-weight:600}
+.check{height:12px;background:repeating-linear-gradient(90deg,transparent 0 18px,rgba(23,32,58,.75) 18px 24px,transparent 24px 30px,rgba(255,184,28,.9) 30px 33px,transparent 33px 48px),#b81f34}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding-block:14px}
+.brand{font:800 1.2rem var(--display);color:var(--fg);text-decoration:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{font:700 .95rem var(--body);border:2px solid transparent;border-radius:999px;padding:9px 18px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;background:var(--red);color:#fff;white-space:nowrap;transition:transform .16s var(--ease),background-color .16s var(--ease),border-color .16s var(--ease),box-shadow .16s var(--ease)}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(184,31,52,.2)}
+.btn:active{transform:scale(.98);box-shadow:none}
+.btn:disabled{opacity:.6;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.ghost{background:transparent;color:var(--fg);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--fg);box-shadow:none}
+.btn.danger{background:transparent;color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,var(--line))}
+.btn.danger:hover{background:var(--red);color:#fff;border-color:var(--red)}
+.btn.sm{padding:6px 13px;font-size:.86rem}
+main{padding-block:34px 72px}
+.auth-wrap{max-width:440px;margin:48px auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px;display:grid;gap:16px;animation:riseIn .4s var(--ease)}
+.muted{color:var(--muted);margin:0}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 24px;border-bottom:1px solid var(--line);padding-bottom:14px}
+.tab{font:600 .95rem var(--body);border:1.5px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:8px 18px;cursor:pointer;white-space:nowrap;transition:background-color .18s var(--ease),color .18s var(--ease),border-color .18s var(--ease),transform .15s var(--ease)}
+.tab:hover{border-color:var(--fg);transform:translateY(-1px)}
+.tab[aria-selected="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.panel{display:grid;gap:24px;animation:riseIn .28s var(--ease)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;display:grid;gap:16px}
+.grid-2{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+label.f{display:grid;gap:5px;font-weight:700;font-size:.94rem}
+label.f small{font-weight:400;color:var(--muted)}
+input[type=text],input[type=password],input[type=email],input[type=url],input[type=color],select,textarea{
+  font:400 1rem var(--body);color:var(--fg);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-width:0;transition:border-color .18s var(--ease),box-shadow .18s var(--ease)
+}
+input[type=color]{height:44px;padding:4px 6px;cursor:pointer}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--sun) 45%,transparent)}
+.banner{padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:.93rem;font-weight:500;animation:riseIn .22s var(--ease)}
+.banner.ok{border-color:#2a7d4f;color:#1d623b}
+@media (prefers-color-scheme:dark){.banner.ok{color:#8ae2ad}}
+.banner.err{border-color:var(--red);color:var(--red)}
+.items-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}
+.item-card{background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s var(--ease),border-color .2s var(--ease)}
+.item-card:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--fg) 35%,var(--line))}
+.item-thumb{aspect-ratio:4/3;background:linear-gradient(135deg,#3b3a78,#b81f34);overflow:hidden}
+.item-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.item-body{padding:14px;display:grid;gap:8px;flex:1}
+.item-body p{margin:0;color:var(--muted);font-size:.92rem}
+.item-meta{font-size:.82rem;font-weight:700;color:var(--red)}
+.item-actions{display:flex;gap:8px;margin-top:auto;padding-top:6px}
+.list-stack{display:grid;gap:12px}
+.list-row{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 16px;background:var(--bg);border:1px solid var(--line);border-radius:12px}
+.list-row-info{display:grid;gap:2px;min-width:0}
+.list-row-info a{color:var(--red);text-decoration:none;overflow-wrap:anywhere;font-size:.92rem}
+.upload-box{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.preview-thumb{width:120px;height:90px;border-radius:10px;border:1px solid var(--line);overflow:hidden;background:var(--bg);display:grid;place-items:center;font-size:.8rem;color:var(--muted)}
+.preview-thumb img{width:100%;height:100%;object-fit:cover}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@keyframes riseIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="check" aria-hidden="true"></div>
+<header>
+  <div class="wrap topbar">
+    <a class="brand" href="/">Safari with Sophie · Admin</a>
+    <div class="row">
+      <a class="btn ghost sm" href="/">View public site</a>
+      <button type="button" class="btn ghost sm" id="logoutBtn" hidden>Sign out</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="authSection" class="auth-wrap" hidden>
+    <h1 id="authTitle">Admin Sign In</h1>
+    <p class="muted" id="authHint">Enter your admin passcode to manage gallery photos, site contents, contacts, and social links.</p>
+    <form id="authForm" class="list-stack">
+      <label class="f" for="passcodeInput">Admin passcode
+        <input type="password" id="passcodeInput" autocomplete="current-password" required minlength="4">
+      </label>
+      <label class="f" for="passcodeConfirm" id="confirmWrap" hidden>Confirm passcode
+        <input type="password" id="passcodeConfirm" autocomplete="new-password" minlength="8">
+      </label>
+      <div id="authNotice" class="banner err" hidden role="alert"></div>
+      <button type="submit" class="btn" id="authSubmit">Sign in</button>
+    </form>
+  </section>
+
+  <section id="portalSection" hidden>
+    <div class="row" style="justify-content:space-between;align-items:flex-end">
+      <div>
+        <h1>Manage Website</h1>
+        <p class="muted">Changes save directly and appear on the public Safari with Sophie site.</p>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Admin sections">
+      <button type="button" class="tab" role="tab" aria-selected="true" data-tab="gallery">Gallery</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="contents">Site Contents & Tours</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="contacts">Contacts</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="social">Social Media</button>
+    </div>
+
+    <div id="globalNotice" class="banner" hidden role="status" style="margin-bottom:18px"></div>
+
+    <!-- TAB 1: GALLERY -->
+    <div id="tab-gallery" class="panel" role="tabpanel">
+      <form id="galleryForm" class="card">
+        <div class="row" style="justify-content:space-between">
+          <h2 id="galleryFormHeading">Add Gallery Photo</h2>
+          <button type="button" class="btn ghost sm" id="galleryCancelBtn" hidden>Cancel edit</button>
+        </div>
+        <div class="grid-2">
+          <label class="f" for="galTitle">Photo title
+            <input type="text" id="galTitle" maxlength="120" required placeholder="e.g. Sunrise over the Mara River">
+          </label>
+          <label class="f" for="galLocation">Location
+            <input type="text" id="galLocation" maxlength="100" placeholder="e.g. Maasai Mara">
+          </label>
+        </div>
+        <label class="f" for="galCaption">Caption
+          <textarea id="galCaption" rows="2" maxlength="400" placeholder="Short description for visitors"></textarea>
+        </label>
+        <div class="grid-2">
+          <label class="f" for="galUrl">Image URL <small>Paste an https:// link or upload an image file</small>
+            <input type="text" id="galUrl" maxlength="500" required placeholder="https://... or upload below">
+          </label>
+          <div class="f">
+            <span>Upload image from device <small>(JPEG, PNG, WebP, GIF up to 4 MB)</small></span>
+            <div class="upload-box">
+              <input type="file" id="galFile" accept="image/jpeg,image/png,image/webp,image/gif">
+              <div class="preview-thumb" id="galPreview">Preview</div>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <button type="submit" class="btn" id="gallerySaveBtn">Add to Gallery</button>
+        </div>
+      </form>
+
+      <div class="card">
+        <h2>Gallery Items</h2>
+        <div id="adminGalleryGrid" class="items-grid"></div>
+        <p class="muted" id="adminGalleryEmpty" hidden>No gallery photos yet. Add your first photo above.</p>
+      </div>
+    </div>
+
+    <!-- TAB 2: SITE CONTENTS & TOURS -->
+    <div id="tab-contents" class="panel" role="tabpanel" hidden>
+      <form id="contentsForm" class="card">
+        <h2>Edit Site Contents</h2>
+        <div class="grid-2">
+          <label class="f" for="cBrand">Brand name
+            <input type="text" id="cBrand" maxlength="80" required>
+          </label>
+          <label class="f" for="cHeadline">Hero headline
+            <input type="text" id="cHeadline" maxlength="160" required>
+          </label>
+        </div>
+        <label class="f" for="cSubtitle">Hero intro text
+          <textarea id="cSubtitle" rows="3" maxlength="500"></textarea>
+        </label>
+        <div class="grid-2">
+          <label class="f" for="cPrimaryCta">Primary hero button
+            <input type="text" id="cPrimaryCta" maxlength="40" required>
+          </label>
+          <label class="f" for="cSecondaryCta">Secondary hero button
+            <input type="text" id="cSecondaryCta" maxlength="40" required>
+          </label>
+        </div>
+        <div class="grid-2">
+          <label class="f" for="cToursHeading">Tours section heading
+            <input type="text" id="cToursHeading" maxlength="120" required>
+          </label>
+          <label class="f" for="cGalleryHeading">Gallery section heading
+            <input type="text" id="cGalleryHeading" maxlength="120" required>
+          </label>
+        </div>
+        <label class="f" for="cGallerySub">Gallery subtitle
+          <input type="text" id="cGallerySub" maxlength="280">
+        </label>
+        <div class="grid-2">
+          <label class="f" for="cPlanHeading">Trip planner heading
+            <input type="text" id="cPlanHeading" maxlength="140" required>
+          </label>
+          <label class="f" for="cContactHeading">Contact section heading
+            <input type="text" id="cContactHeading" maxlength="120" required>
+          </label>
+        </div>
+        <label class="f" for="cContactSub">Contact subtitle
+          <input type="text" id="cContactSub" maxlength="280">
+        </label>
+        <div class="row">
+          <button type="submit" class="btn">Save Site Contents</button>
+        </div>
+      </form>
+
+      <form id="tourForm" class="card">
+        <div class="row" style="justify-content:space-between">
+          <h2 id="tourFormHeading">Add Tour</h2>
+          <button type="button" class="btn ghost sm" id="tourCancelBtn" hidden>Cancel edit</button>
+        </div>
+        <div class="grid-2">
+          <label class="f" for="tName">Tour name
+            <input type="text" id="tName" maxlength="100" required placeholder="e.g. Samburu wildlife trail">
+          </label>
+          <label class="f" for="tCategory">Category
+            <input type="text" id="tCategory" maxlength="60" required placeholder="e.g. Wildlife, Coast, Active">
+          </label>
+        </div>
+        <div class="grid-2">
+          <label class="f" for="tDuration">Duration
+            <input type="text" id="tDuration" maxlength="40" required placeholder="e.g. 3 days">
+          </label>
+          <div class="grid-2">
+            <label class="f" for="tColorTop">Sky color
+              <input type="color" id="tColorTop" value="#f7a23b">
+            </label>
+            <label class="f" for="tColorBottom">Hill color
+              <input type="color" id="tColorBottom" value="#8a3b1f">
+            </label>
+          </div>
+        </div>
+        <label class="f" for="tDesc">Description
+          <textarea id="tDesc" rows="2" maxlength="400" required></textarea>
+        </label>
+        <div class="row">
+          <button type="submit" class="btn" id="tourSaveBtn">Add Tour</button>
+        </div>
+      </form>
+
+      <div class="card">
+        <h2>Current Tours</h2>
+        <div id="adminToursList" class="list-stack"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: CONTACTS -->
+    <div id="tab-contacts" class="panel" role="tabpanel" hidden>
+      <form id="contactsForm" class="card">
+        <h2>Edit Contact Details</h2>
+        <div class="grid-2">
+          <label class="f" for="kWhatsapp">WhatsApp number <small>International digits only, e.g. 254712345678</small>
+            <input type="text" id="kWhatsapp" maxlength="24" placeholder="2547XXXXXXXX">
+          </label>
+          <label class="f" for="kEmail">Email address
+            <input type="email" id="kEmail" maxlength="160" placeholder="sophie@example.com">
+          </label>
+        </div>
+        <div class="f">
+          <div class="row" style="justify-content:space-between">
+            <span>Display phone labels <small>Add one or more formatted numbers shown on the contact band</small></span>
+            <button type="button" class="btn ghost sm" id="addPhoneLabelBtn">+ Add phone label</button>
+          </div>
+          <div id="phoneLabelsList" class="list-stack" style="margin-top:6px"></div>
+        </div>
+        <div class="grid-2">
+          <label class="f" for="kLocation">Base location
+            <input type="text" id="kLocation" maxlength="120" placeholder="Nairobi, Kenya">
+          </label>
+          <label class="f" for="kHours">Availability hours
+            <input type="text" id="kHours" maxlength="120" placeholder="Daily, 7:00 AM - 8:00 PM EAT">
+          </label>
+        </div>
+        <div class="row">
+          <button type="submit" class="btn">Save Contacts</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- TAB 4: SOCIAL MEDIA -->
+    <div id="tab-social" class="panel" role="tabpanel" hidden>
+      <form id="socialForm" class="card">
+        <div class="row" style="justify-content:space-between">
+          <h2 id="socialFormHeading">Add Social Media Link</h2>
+          <button type="button" class="btn ghost sm" id="socialCancelBtn" hidden>Cancel edit</button>
+        </div>
+        <div class="grid-2">
+          <label class="f" for="sPlatform">Platform
+            <select id="sPlatform">
+              <option value="Instagram">Instagram</option>
+              <option value="Facebook">Facebook</option>
+              <option value="TikTok">TikTok</option>
+              <option value="YouTube">YouTube</option>
+              <option value="X">X</option>
+              <option value="TripAdvisor">TripAdvisor</option>
+              <option value="Website">Website</option>
+            </select>
+          </label>
+          <label class="f" for="sLabel">Display label
+            <input type="text" id="sLabel" maxlength="80" required placeholder="e.g. @safariwithsophie">
+          </label>
+        </div>
+        <label class="f" for="sUrl">Profile URL
+          <input type="url" id="sUrl" maxlength="500" required placeholder="https://instagram.com/safariwithsophie">
+        </label>
+        <div class="row">
+          <button type="submit" class="btn" id="socialSaveBtn">Add Social Link</button>
+        </div>
+      </form>
+
+      <div class="card">
+        <h2>Active Social Links</h2>
+        <div id="adminSocialList" class="list-stack"></div>
+        <p class="muted" id="adminSocialEmpty" hidden>No social links added yet.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+// Token kept strictly in memory (never stored in localStorage/sessionStorage)
+let adminToken = null;
+let authNeedsSetup = false;
+let siteState = { contents: {}, contacts: {}, gallery: [], socialLinks: [], tours: [] };
+let editingGalleryId = null;
+let editingSocialId = null;
+let editingTourId = null;
+
+function safeUrl(raw, allowRelativeAsset) {
+  if (typeof raw !== "string") return "";
+  const val = raw.trim();
+  if (!val) return "";
+  if (allowRelativeAsset && /^\/(assets\/images|api\/media)\/[a-zA-Z0-9._-]+$/.test(val)) return val;
+  try {
+    const u = new URL(val);
+    return (u.protocol === "http:" || u.protocol === "https:") ? u.toString() : "";
+  } catch {
+    return "";
+  }
+}
+
+function showNotice(text, kind = "ok") {
+  const el = $("globalNotice");
+  el.textContent = text;
+  el.className = `banner ${kind}`;
+  el.hidden = false;
+}
+
+function clearNotice() {
+  $("globalNotice").hidden = true;
+}
+
+async function api(url, options = {}) {
+  const headers = { ...(options.headers || {}) };
+  if (options.body && !headers["Content-Type"]) {
+    headers["Content-Type"] = "application/json";
+  }
+  if (adminToken) {
+    headers["Authorization"] = `Bearer ${adminToken}`;
+  }
+  const res = await fetch(url, { ...options, headers });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    if (res.status === 401 && adminToken) {
+      adminToken = null;
+      showAuthGate();
+    }
+    throw new Error(data.error || "Request failed.");
+  }
+  return data;
+}
+
+function showAuthGate() {
+  $("portalSection").hidden = true;
+  $("logoutBtn").hidden = true;
+  $("authSection").hidden = false;
+  $("authNotice").hidden = true;
+  $("passcodeInput").value = "";
+  $("passcodeConfirm").value = "";
+
+  if (authNeedsSetup) {
+    $("authTitle").textContent = "Create Admin Passcode";
+    $("authHint").textContent = "Set your admin passcode (at least 8 characters) to lock this portal before managing content.";
+    $("confirmWrap").hidden = false;
+    $("passcodeConfirm").required = true;
+    $("passcodeInput").minLength = 8;
+    $("passcodeInput").autocomplete = "new-password";
+    $("authSubmit").textContent = "Save Passcode & Enter";
+  } else {
+    $("authTitle").textContent = "Admin Sign In";
+    $("authHint").textContent = "Enter your admin passcode to manage gallery photos, site contents, contacts, and social links.";
+    $("confirmWrap").hidden = true;
+    $("passcodeConfirm").required = false;
+    $("passcodeInput").minLength = 4;
+    $("passcodeInput").autocomplete = "current-password";
+    $("authSubmit").textContent = "Sign in";
+  }
+}
+
+async function showPortal() {
+  $("authSection").hidden = true;
+  $("portalSection").hidden = false;
+  $("logoutBtn").hidden = false;
+  await loadSiteData();
+}
+
+async function initAuth() {
+  try {
+    const status = await api("/api/admin/status");
+    authNeedsSetup = Boolean(status.needsSetup);
+    if (status.authenticated) {
+      await showPortal();
+    } else {
+      showAuthGate();
+    }
+  } catch (err) {
+    showAuthGate();
+    $("authNotice").textContent = err.message;
+    $("authNotice").hidden = false;
+  }
+}
+
+$("authForm").onsubmit = async e => {
+  e.preventDefault();
+  $("authNotice").hidden = true;
+  const passcode = $("passcodeInput").value;
+  if (authNeedsSetup && passcode !== $("passcodeConfirm").value) {
+    $("authNotice").textContent = "Passcodes do not match.";
+    $("authNotice").hidden = false;
+    return;
+  }
+
+  $("authSubmit").disabled = true;
+  try {
+    const endpoint = authNeedsSetup ? "/api/admin/setup" : "/api/admin/login";
+    const data = await api(endpoint, { method: "POST", body: JSON.stringify({ passcode }) });
+    adminToken = data.token;
+    authNeedsSetup = false;
+    await showPortal();
+  } catch (err) {
+    $("authNotice").textContent = err.message;
+    $("authNotice").hidden = false;
+  } finally {
+    $("authSubmit").disabled = false;
+  }
+};
+
+$("logoutBtn").onclick = async () => {
+  try { await api("/api/admin/logout", { method: "POST" }); } catch {}
+  adminToken = null;
+  showAuthGate();
+};
+
+// Tabs
+document.querySelectorAll(".tab").forEach(tab => {
+  tab.onclick = () => {
+    clearNotice();
+    const target = tab.dataset.tab;
+    document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", String(t === tab)));
+    document.querySelectorAll("[role='tabpanel']").forEach(p => { p.hidden = p.id !== `tab-${target}`; });
+  };
+});
+
+async function loadSiteData() {
+  const data = await api("/api/site");
+  siteState = data;
+  fillContentsForm();
+  fillContactsForm();
+  renderAdminGallery();
+  renderAdminSocials();
+  renderAdminTours();
+}
+
+// 1. GALLERY
+function updateGalPreview(url) {
+  const box = $("galPreview");
+  box.textContent = "";
+  const safe = safeUrl(url, true);
+  if (!safe) {
+    box.textContent = "Preview";
+    return;
+  }
+  const img = document.createElement("img");
+  img.src = safe;
+  img.alt = "Gallery preview";
+  img.referrerPolicy = "no-referrer";
+  img.onerror = () => { box.textContent = "Invalid URL"; };
+  box.appendChild(img);
+}
+
+$("galUrl").oninput = e => updateGalPreview(e.target.value);
+
+$("galFile").onchange = async e => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  if (file.size > 4 * 1024 * 1024) {
+    showNotice("Please choose an image smaller than 4 MB.", "err");
+    e.target.value = "";
+    return;
+  }
+  clearNotice();
+  $("gallerySaveBtn").disabled = true;
+  try {
+    const base64 = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const res = String(reader.result || "");
+        resolve(res.split(",")[1] || "");
+      };
+      reader.onerror = () => reject(new Error("Could not read file."));
+      reader.readAsDataURL(file);
+    });
+    const uploaded = await api("/api/admin/upload", {
+      method: "POST",
+      body: JSON.stringify({ filename: file.name, mimeType: file.type, dataBase64: base64 })
+    });
+    $("galUrl").value = uploaded.url;
+    updateGalPreview(uploaded.url);
+    showNotice("Image uploaded and ready to add to gallery.", "ok");
+  } catch (err) {
+    showNotice(err.message, "err");
+  } finally {
+    $("gallerySaveBtn").disabled = false;
+  }
+};
+
+function resetGalleryForm() {
+  editingGalleryId = null;
+  $("galleryForm").reset();
+  $("galleryFormHeading").textContent = "Add Gallery Photo";
+  $("gallerySaveBtn").textContent = "Add to Gallery";
+  $("galleryCancelBtn").hidden = true;
+  updateGalPreview("");
+}
+
+$("galleryCancelBtn").onclick = resetGalleryForm;
+
+$("galleryForm").onsubmit = async e => {
+  e.preventDefault();
+  clearNotice();
+  const payload = {
+    title: $("galTitle").value,
+    location: $("galLocation").value,
+    caption: $("galCaption").value,
+    image_url: $("galUrl").value
+  };
+  try {
+    if (editingGalleryId) {
+      await api(`/api/admin/gallery/${encodeURIComponent(editingGalleryId)}`, {
+        method: "PUT",
+        body: JSON.stringify(payload)
+      });
+      showNotice("Gallery item updated.", "ok");
+    } else {
+      await api("/api/admin/gallery", { method: "POST", body: JSON.stringify(payload) });
+      showNotice("Gallery item added.", "ok");
+    }
+    resetGalleryForm();
+    await loadSiteData();
+  } catch (err) {
+    showNotice(err.message, "err");
+  }
+};
+
+function renderAdminGallery() {
+  const grid = $("adminGalleryGrid");
+  const empty = $("adminGalleryEmpty");
+  grid.textContent = "";
+  const items = siteState.gallery || [];
+  empty.hidden = items.length > 0;
+
+  items.forEach(item => {
+    const card = document.createElement("article");
+    card.className = "item-card";
+
+    const thumb = document.createElement("div");
+    thumb.className = "item-thumb";
+    const src = safeUrl(item.image_url, true);
+    if (src) {
+      const img = document.createElement("img");
+      img.src = src;
+      img.alt = item.title;
+      img.referrerPolicy = "no-referrer";
+      thumb.appendChild(img);
+    }
+
+    const body = document.createElement("div");
+    body.className = "item-body";
+    if (item.location) {
+      const meta = document.createElement("span");
+      meta.className = "item-meta";
+      meta.textContent = item.location;
+      body.appendChild(meta);
+    }
+    const h3 = document.createElement("h3");
+    h3.textContent = item.title;
+    body.appendChild(h3);
+    if (item.caption) {
+      const p = document.createElement("p");
+      p.textContent = item.caption;
+      body.appendChild(p);
+    }
+
+    const actions = document.createElement("div");
+    actions.className = "item-actions";
+    const editBtn = document.createElement("button");
+    editBtn.type = "button";
+    editBtn.className = "btn ghost sm";
+    editBtn.textContent = "Edit";
+    editBtn.onclick = () => {
+      editingGalleryId = item.id;
+      $("galTitle").value = item.title || "";
+      $("galLocation").value = item.location || "";
+      $("galCaption").value = item.caption || "";
+      $("galUrl").value = item.image_url || "";
+      updateGalPreview(item.image_url || "");
+      $("galleryFormHeading").textContent = "Edit Gallery Photo";
+      $("gallerySaveBtn").textContent = "Save Changes";
+      $("galleryCancelBtn").hidden = false;
+      $("galTitle").focus();
+    };
+
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "btn danger sm";
+    delBtn.textContent = "Delete";
+    delBtn.onclick = async () => {
+      try {
+        await api(`/api/admin/gallery/${encodeURIComponent(item.id)}`, { method: "DELETE" });
+        if (editingGalleryId === item.id) resetGalleryForm();
+        showNotice("Gallery photo removed.", "ok");
+        await loadSiteData();
+      } catch (err) {
+        showNotice(err.message, "err");
+      }
+    };
+
+    actions.append(editBtn, delBtn);
+    body.appendChild(actions);
+    card.append(thumb, body);
+    grid.appendChild(card);
+  });
+}
+
+// 2. SITE CONTENTS & TOURS
+function fillContentsForm() {
+  const c = siteState.contents || {};
+  $("cBrand").value = c.brand_name || "";
+  $("cHeadline").value = c.hero_headline || "";
+  $("cSubtitle").value = c.hero_subtitle || "";
+  $("cPrimaryCta").value = c.hero_primary_cta || "";
+  $("cSecondaryCta").value = c.hero_secondary_cta || "";
+  $("cToursHeading").value = c.tours_heading || "";
+  $("cGalleryHeading").value = c.gallery_heading || "";
+  $("cGallerySub").value = c.gallery_subtitle || "";
+  $("cPlanHeading").value = c.plan_heading || "";
+  $("cContactHeading").value = c.contact_heading || "";
+  $("cContactSub").value = c.contact_subtitle || "";
+}
+
+$("contentsForm").onsubmit = async e => {
+  e.preventDefault();
+  clearNotice();
+  const payload = {
+    brand_name: $("cBrand").value,
+    hero_headline: $("cHeadline").value,
+    hero_subtitle: $("cSubtitle").value,
+    hero_primary_cta: $("cPrimaryCta").value,
+    hero_secondary_cta: $("cSecondaryCta").value,
+    tours_heading: $("cToursHeading").value,
+    gallery_heading: $("cGalleryHeading").value,
+    gallery_subtitle: $("cGallerySub").value,
+    plan_heading: $("cPlanHeading").value,
+    contact_heading: $("cContactHeading").value,
+    contact_subtitle: $("cContactSub").value
+  };
+  try {
+    await api("/api/admin/contents", { method: "PUT", body: JSON.stringify(payload) });
+    showNotice("Site contents saved.", "ok");
+    await loadSiteData();
+  } catch (err) {
+    showNotice(err.message, "err");
+  }
+};
+
+function resetTourForm() {
+  editingTourId = null;
+  $("tourForm").reset();
+  $("tColorTop").value = "#f7a23b";
+  $("tColorBottom").value = "#8a3b1f";
+  $("tourFormHeading").textContent = "Add Tour";
+  $("tourSaveBtn").textContent = "Add Tour";
+  $("tourCancelBtn").hidden = true;
+}
+
+$("tourCancelBtn").onclick = resetTourForm;
+
+$("tourForm").onsubmit = async e => {
+  e.preventDefault();
+  clearNotice();
+  const payload = {
+    name: $("tName").value,
+    category: $("tCategory").value,
+    duration: $("tDuration").value,
+    description: $("tDesc").value,
+    color_top: $("tColorTop").value,
+    color_bottom: $("tColorBottom").value
+  };
+  try {
+    if (editingTourId) {
+      await api(`/api/admin/tours/${encodeURIComponent(editingTourId)}`, {
+        method: "PUT",
+        body: JSON.stringify(payload)
+      });
+      showNotice("Tour updated.", "ok");
+    } else {
+      await api("/api/admin/tours", { method: "POST", body: JSON.stringify(payload) });
+      showNotice("Tour added.", "ok");
+    }
+    resetTourForm();
+    await loadSiteData();
+  } catch (err) {
+    showNotice(err.message, "err");
+  }
+};
+
+function renderAdminTours() {
+  const list = $("adminToursList");
+  list.textContent = "";
+  (siteState.tours || []).forEach(t => {
+    const row = document.createElement("div");
+    row.className = "list-row";
+    const info = document.createElement("div");
+    info.className = "list-row-info";
+    const title = document.createElement("strong");
+    title.textContent = `${t.name} · ${t.category} (${t.duration})`;
+    const desc = document.createElement("span");
+    desc.className = "muted";
+    desc.textContent = t.description;
+    info.append(title, desc);
+
+    const actions = document.createElement("div");
+    actions.className = "row";
+    const editBtn = document.createElement("button");
+    editBtn.type = "button";
+    editBtn.className = "btn ghost sm";
+    editBtn.textContent = "Edit";
+    editBtn.onclick = () => {
+      editingTourId = t.id;
+      $("tName").value = t.name || "";
+      $("tCategory").value = t.category || "";
+      $("tDuration").value = t.duration || "";
+      $("tDesc").value = t.description || "";
+      $("tColorTop").value = t.color_top || "#f7a23b";
+      $("tColorBottom").value = t.color_bottom || "#8a3b1f";
+      $("tourFormHeading").textContent = "Edit Tour";
+      $("tourSaveBtn").textContent = "Save Tour";
+      $("tourCancelBtn").hidden = false;
+      $("tName").focus();
+    };
+
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "btn danger sm";
+    delBtn.textContent = "Delete";
+    delBtn.onclick = async () => {
+      try {
+        await api(`/api/admin/tours/${encodeURIComponent(t.id)}`, { method: "DELETE" });
+        if (editingTourId === t.id) resetTourForm();
+        showNotice("Tour deleted.", "ok");
+        await loadSiteData();
+      } catch (err) {
+        showNotice(err.message, "err");
+      }
+    };
+
+    actions.append(editBtn, delBtn);
+    row.append(info, actions);
+    list.appendChild(row);
+  });
+}
+
+// 3. CONTACTS
+function addPhoneLabelRow(value = "", focusNew = false) {
+  const list = $("phoneLabelsList");
+  if (list.children.length >= 10) {
+    showNotice("You can add up to 10 display phone labels.", "err");
+    return;
+  }
+  const row = document.createElement("div");
+  row.className = "row";
+  row.style.flexWrap = "nowrap";
+
+  const input = document.createElement("input");
+  input.type = "text";
+  input.maxLength = 60;
+  input.placeholder = "+254 712 345 678 (WhatsApp)";
+  input.value = value;
+  input.setAttribute("aria-label", "Display phone label");
+
+  const removeBtn = document.createElement("button");
+  removeBtn.type = "button";
+  removeBtn.className = "btn danger sm";
+  removeBtn.textContent = "Remove";
+  removeBtn.onclick = () => {
+    row.remove();
+    if ($("phoneLabelsList").children.length === 0) addPhoneLabelRow("");
+  };
+
+  row.append(input, removeBtn);
+  list.appendChild(row);
+  if (focusNew) input.focus();
+}
+
+$("addPhoneLabelBtn").onclick = () => addPhoneLabelRow("", true);
+
+function fillContactsForm() {
+  const k = siteState.contacts || {};
+  $("kWhatsapp").value = k.whatsapp || "";
+  $("kEmail").value = k.email || "";
+  $("kLocation").value = k.location || "";
+  $("kHours").value = k.hours || "";
+
+  const list = $("phoneLabelsList");
+  list.textContent = "";
+  const labels = Array.isArray(k.phone_labels) && k.phone_labels.length
+    ? k.phone_labels
+    : (k.phone_display ? [k.phone_display] : []);
+  if (labels.length) {
+    labels.forEach(lbl => addPhoneLabelRow(lbl));
+  } else {
+    addPhoneLabelRow("");
+  }
+}
+
+$("contactsForm").onsubmit = async e => {
+  e.preventDefault();
+  clearNotice();
+  const phone_labels = [...$("phoneLabelsList").querySelectorAll("input")]
+    .map(inp => inp.value.trim())
+    .filter(Boolean);
+  const payload = {
+    whatsapp: $("kWhatsapp").value,
+    phone_labels,
+    email: $("kEmail").value,
+    location: $("kLocation").value,
+    hours: $("kHours").value
+  };
+  try {
+    await api("/api/admin/contacts", { method: "PUT", body: JSON.stringify(payload) });
+    showNotice("Contact details updated.", "ok");
+    await loadSiteData();
+  } catch (err) {
+    showNotice(err.message, "err");
+  }
+};
+
+// 4. SOCIAL MEDIA
+function resetSocialForm() {
+  editingSocialId = null;
+  $("socialForm").reset();
+  $("socialFormHeading").textContent = "Add Social Media Link";
+  $("socialSaveBtn").textContent = "Add Social Link";
+  $("socialCancelBtn").hidden = true;
+}
+
+$("socialCancelBtn").onclick = resetSocialForm;
+
+$("socialForm").onsubmit = async e => {
+  e.preventDefault();
+  clearNotice();
+  const payload = {
+    platform: $("sPlatform").value,
+    label: $("sLabel").value,
+    url: $("sUrl").value
+  };
+  try {
+    if (editingSocialId) {
+      await api(`/api/admin/social/${encodeURIComponent(editingSocialId)}`, {
+        method: "PUT",
+        body: JSON.stringify(payload)
+      });
+      showNotice("Social link updated.", "ok");
+    } else {
+      await api("/api/admin/social", { method: "POST", body: JSON.stringify(payload) });
+      showNotice("Social link added.", "ok");
+    }
+    resetSocialForm();
+    await loadSiteData();
+  } catch (err) {
+    showNotice(err.message, "err");
+  }
+};
+
+function renderAdminSocials() {
+  const list = $("adminSocialList");
+  const empty = $("adminSocialEmpty");
+  list.textContent = "";
+  const items = siteState.socialLinks || [];
+  empty.hidden = items.length > 0;
+
+  items.forEach(s => {
+    const row = document.createElement("div");
+    row.className = "list-row";
+    const info = document.createElement("div");
+    info.className = "list-row-info";
+    const strong = document.createElement("strong");
+    strong.textContent = `${s.platform} · ${s.label}`;
+    const link = document.createElement("a");
+    const safe = safeUrl(s.url, false);
+    link.href = safe || "#";
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = s.url;
+    info.append(strong, link);
+
+    const actions = document.createElement("div");
+    actions.className = "row";
+    const editBtn = document.createElement("button");
+    editBtn.type = "button";
+    editBtn.className = "btn ghost sm";
+    editBtn.textContent = "Edit";
+    editBtn.onclick = () => {
+      editingSocialId = s.id;
+      $("sPlatform").value = s.platform || "Instagram";
+      $("sLabel").value = s.label || "";
+      $("sUrl").value = s.url || "";
+      $("socialFormHeading").textContent = "Edit Social Media Link";
+      $("socialSaveBtn").textContent = "Save Social Link";
+      $("socialCancelBtn").hidden = false;
+      $("sLabel").focus();
+    };
+
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "btn danger sm";
+    delBtn.textContent = "Delete";
+    delBtn.onclick = async () => {
+      try {
+        await api(`/api/admin/social/${encodeURIComponent(s.id)}`, { method: "DELETE" });
+        if (editingSocialId === s.id) resetSocialForm();
+        showNotice("Social link removed.", "ok");
+        await loadSiteData();
+      } catch (err) {
+        showNotice(err.message, "err");
+      }
+    };
+
+    actions.append(editBtn, delBtn);
+    row.append(info, actions);
+    list.appendChild(row);
+  });
+}
+
+initAuth();
+</script>
+</body>
+</html>
