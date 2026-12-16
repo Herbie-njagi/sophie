@@ -421,7 +421,6 @@ function signToken() {
   const payload = {
     role: 'admin',
     iat: Date.now(),
-    exp: Date.now() + TOKEN_TTL_MS,
     jti: crypto.randomUUID(),
   };
   const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
