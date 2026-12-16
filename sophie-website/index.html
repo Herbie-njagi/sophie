@@ -485,7 +485,7 @@ a.contact-value:hover,a.contact-value:focus-visible{color:var(--sun);border-colo
 <script>
 const $ = id => document.getElementById(id);
 
-let SOPHIE = { whatsapp: "", email: "", phone_display: "", location: "", hours: "" };
+let SOPHIE = { whatsapp: "", email: "", phone_display: "", phone_labels: [], location: "Nairobi, Kenya", hours: "Daily, 7:00 AM - 8:00 PM EAT" };
 let TOURS = [
   { name: "Maasai Mara safari", category: "Wildlife", duration: "3 to 4 days", description: "Big cats on open plains. The wildebeest migration usually passes between July and October.", color_top: "#f7a23b", color_bottom: "#8a3b1f" },
   { name: "Amboseli elephants", category: "Wildlife", duration: "2 to 3 days", description: "Large elephant herds, with Kilimanjaro behind them on a clear morning.", color_top: "#8fb8e8", color_bottom: "#4a5a3a" },
@@ -1377,11 +1377,23 @@ if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: re
   reveals.forEach(el => el.classList.add("in"));
 }
 
+async function fetchJsonSafe(url) {
+  try {
+    const res = await fetch(url, { cache: "no-store" });
+    if (!res.ok) return null;
+    const ct = (res.headers.get("content-type") || "").toLowerCase();
+    if (ct && !ct.includes("json")) return null;
+    const data = await res.json();
+    return data && typeof data === "object" ? data : null;
+  } catch {
+    return null;
+  }
+}
+
 async function hydrateFromServer() {
   try {
-    const res = await fetch("/api/site");
-    if (!res.ok) return;
-    const data = await res.json();
+    const data = (await fetchJsonSafe("/api/site")) || (await fetchJsonSafe("./site-data.json"));
+    if (!data) return;
     if (data.contents) applyContents(data.contents);
     if (data.contacts) {
       SOPHIE = { ...SOPHIE, ...data.contacts };

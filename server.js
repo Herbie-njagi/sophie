@@ -1,6 +1,7 @@
 import express from 'express';
 import path from 'path';
 import fs from 'fs/promises';
+import fsSync from 'fs';
 import crypto from 'crypto';
 import cookieParser from 'cookie-parser';
 import { fileURLToPath } from 'url';
@@ -14,6 +15,7 @@ app.set('trust proxy', 1);
 const PORT = Number(process.env.PORT) || 3000;
 const staticDir = path.join(__dirname, 'sophie-website');
 const assetsImagesDir = path.join(__dirname, 'src', 'assets', 'images');
+const publicSnapshotPath = path.join(staticDir, 'site-data.json');
 
 const SUPABASE_URL = (process.env['SUPABASE_URL'] || '').trim();
 const SUPABASE_SERVICE_ROLE_KEY = (process.env['SUPABASE_SERVICE_ROLE_KEY'] || '').trim();
@@ -156,11 +158,195 @@ const memoryStore = {
   media: new Map(),
 };
 
+let lastSnapshotJson = '';
+
+function buildPublicSnapshotPayload(raw) {
+  const c = raw?.contents || DEFAULT_CONTENTS;
+  const contacts = normalizeContactsRow(raw?.contacts || DEFAULT_CONTACTS);
+  const pickList = (val) => (Array.isArray(val) ? val : []);
+
+  return {
+    contents: {
+      brand_name: c.brand_name ?? DEFAULT_CONTENTS.brand_name,
+      hero_headline: c.hero_headline ?? DEFAULT_CONTENTS.hero_headline,
+      hero_subtitle: c.hero_subtitle ?? '',
+      hero_primary_cta: c.hero_primary_cta ?? DEFAULT_CONTENTS.hero_primary_cta,
+      hero_secondary_cta: c.hero_secondary_cta ?? DEFAULT_CONTENTS.hero_secondary_cta,
+      tours_heading: c.tours_heading ?? DEFAULT_CONTENTS.tours_heading,
+      gallery_heading: c.gallery_heading ?? DEFAULT_CONTENTS.gallery_heading,
+      gallery_subtitle: c.gallery_subtitle ?? DEFAULT_CONTENTS.gallery_subtitle,
+      plan_heading: c.plan_heading ?? DEFAULT_CONTENTS.plan_heading,
+      contact_heading: c.contact_heading ?? DEFAULT_CONTENTS.contact_heading,
+      contact_subtitle: c.contact_subtitle ?? DEFAULT_CONTENTS.contact_subtitle,
+    },
+    contacts: {
+      whatsapp: contacts.whatsapp || '',
+      email: contacts.email || '',
+      phone_display: contacts.phone_display || '',
+      phone_labels: Array.isArray(contacts.phone_labels) ? contacts.phone_labels : [],
+      location: contacts.location || '',
+      hours: contacts.hours || '',
+    },
+    socialLinks: pickList(raw?.socialLinks).map((s) => ({
+      id: s.id,
+      platform: s.platform || '',
+      label: s.label || '',
+      url: s.url || '',
+      sort_order: Number.isFinite(Number(s.sort_order)) ? Math.trunc(Number(s.sort_order)) : 0,
+    })),
+    gallery: pickList(raw?.gallery).map((g) => ({
+      id: g.id,
+      title: g.title || '',
+      location: g.location || '',
+      caption: g.caption || '',
+      image_url: g.image_url || '',
+      sort_order: Number.isFinite(Number(g.sort_order)) ? Math.trunc(Number(g.sort_order)) : 0,
+    })),
+    tours: pickList(raw?.tours).map((t) => ({
+      id: t.id,
+      name: t.name || '',
+      category: t.category || '',
+      duration: t.duration || '',
+      description: t.description || '',
+      color_top: t.color_top || '#f7a23b',
+      color_bottom: t.color_bottom || '#8a3b1f',
+      sort_order: Number.isFinite(Number(t.sort_order)) ? Math.trunc(Number(t.sort_order)) : 0,
+    })),
+    adverts: pickList(raw?.adverts)
+      .filter((a) => a && a.is_active !== false)
+      .map((a) => ({
+        id: a.id,
+        title: a.title || '',
+        badge: a.badge || '',
+        summary: a.summary || '',
+        offer_text: a.offer_text || '',
+        cta_label: a.cta_label || 'Book this offer',
+        cta_url: a.cta_url || '',
+        image_url: a.image_url || '',
+        accent_color: a.accent_color || '#b81f34',
+        is_active: true,
+        sort_order: Number.isFinite(Number(a.sort_order)) ? Math.trunc(Number(a.sort_order)) : 0,
+      })),
+    trendPosts: pickList(raw?.trendPosts)
+      .filter((p) => p && p.is_published !== false)
+      .map((p) => ({
+        id: p.id,
+        title: p.title || '',
+        region: p.region || 'Kenya',
+        season_tag: p.season_tag || '',
+        summary: p.summary || '',
+        body: p.body || '',
+        image_url: p.image_url || '',
+        is_published: true,
+        created_at: p.created_at || '',
+      })),
+  };
+}
+
+function loadPublicSnapshotSync() {
+  try {
+    if (!fsSync.existsSync(publicSnapshotPath)) return;
+    const rawText = fsSync.readFileSync(publicSnapshotPath, 'utf8');
+    const parsed = JSON.parse(rawText);
+    if (!parsed || typeof parsed !== 'object') return;
+    if (parsed.contents && typeof parsed.contents === 'object') {
+      memoryStore.contents = { ...DEFAULT_CONTENTS, ...parsed.contents };
+    }
+    if (parsed.contacts && typeof parsed.contacts === 'object') {
+      memoryStore.contacts = normalizeContactsRow(parsed.contacts);
+    }
+    if (Array.isArray(parsed.socialLinks)) memoryStore.socialLinks = parsed.socialLinks;
+    if (Array.isArray(parsed.gallery)) memoryStore.gallery = parsed.gallery;
+    if (Array.isArray(parsed.tours) && parsed.tours.length > 0) memoryStore.tours = parsed.tours;
+    if (Array.isArray(parsed.adverts)) memoryStore.adverts = parsed.adverts;
+    if (Array.isArray(parsed.trendPosts)) memoryStore.trendPosts = parsed.trendPosts;
+    lastSnapshotJson = `${JSON.stringify(buildPublicSnapshotPayload(memoryStore), null, 2)}\n`;
+  } catch (err) {
+    console.warn('[Server] Could not read site-data.json snapshot:', err?.message || err);
+  }
+}
+
+async function writePublicSiteSnapshot(raw) {
+  try {
+    const sanitized = buildPublicSnapshotPayload(raw);
+    const json = `${JSON.stringify(sanitized, null, 2)}\n`;
+    if (json === lastSnapshotJson) return;
+    await fs.writeFile(publicSnapshotPath, json, 'utf8');
+    lastSnapshotJson = json;
+  } catch (err) {
+    console.warn('[Server] Could not write site-data.json snapshot:', err?.message || err);
+  }
+}
+
+async function syncPublicSnapshot() {
+  if (!supabase) {
+    await writePublicSiteSnapshot(memoryStore);
+    return;
+  }
+  try {
+    const [contentsRes, contactsRes, socialRes, galleryRes, toursRes, advertsRes, trendsRes] =
+      await Promise.all([
+        supabase.from('site_contents').select('*').eq('id', 1).maybeSingle(),
+        supabase.from('contact_info').select('*').eq('id', 1).maybeSingle(),
+        supabase.from('social_links').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true }),
+        supabase.from('gallery_items').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: false }),
+        supabase.from('tours').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true }),
+        supabase.from('adverts').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: false }),
+        supabase.from('trend_posts').select('*').order('created_at', { ascending: false }),
+      ]);
+
+    const coreError =
+      contentsRes.error || contactsRes.error || socialRes.error || galleryRes.error || toursRes.error;
+    if (coreError) {
+      if (isMissingTableError(coreError)) {
+        await writePublicSiteSnapshot(memoryStore);
+      }
+      return;
+    }
+
+    const advertsData = advertsRes.error ? memoryStore.adverts : advertsRes.data || [];
+    const trendsData = trendsRes.error ? memoryStore.trendPosts : trendsRes.data || [];
+
+    await writePublicSiteSnapshot({
+      contents: contentsRes.data || DEFAULT_CONTENTS,
+      contacts: normalizeContactsRow(contactsRes.data || DEFAULT_CONTACTS),
+      socialLinks: socialRes.data || [],
+      gallery: galleryRes.data || [],
+      tours: toursRes.data && toursRes.data.length > 0 ? toursRes.data : DEFAULT_TOURS,
+      adverts: advertsData,
+      trendPosts: trendsData,
+    });
+  } catch (err) {
+    console.warn('[Server] Public snapshot sync skipped:', err?.message || err);
+  }
+}
+
+loadPublicSnapshotSync();
+
 app.use(express.json({ limit: '6mb' }));
 app.use(cookieParser());
 app.use((_req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  next();
+});
+
+app.use('/api/admin', (req, res, next) => {
+  const isMutation =
+    req.method === 'POST' || req.method === 'PUT' || req.method === 'PATCH' || req.method === 'DELETE';
+  const skipped =
+    req.path === '/login' ||
+    req.path === '/setup' ||
+    req.path === '/logout' ||
+    req.path === '/upload' ||
+    req.path.startsWith('/facebook');
+  if (isMutation && !skipped) {
+    res.on('finish', () => {
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        void syncPublicSnapshot();
+      }
+    });
+  }
   next();
 });
 
@@ -447,7 +633,7 @@ app.get('/api/site', async (req, res) => {
     const normalizedContents =
       rawContents.hero_subtitle === oldIntro ? { ...rawContents, hero_subtitle: '' } : rawContents;
 
-    return res.json({
+    const payload = {
       contents: normalizedContents,
       contacts: normalizedContacts,
       socialLinks: socialRes.data || [],
@@ -456,7 +642,15 @@ app.get('/api/site', async (req, res) => {
       adverts: isAdmin ? advertsData : advertsData.filter((a) => a.is_active !== false),
       trendPosts: isAdmin ? trendsData : trendsData.filter((p) => p.is_published !== false),
       ...(isAdmin && schemaNeedsUpdate ? { schemaNeedsUpdate: true } : {}),
+    };
+
+    void writePublicSiteSnapshot({
+      ...payload,
+      adverts: advertsData,
+      trendPosts: trendsData,
     });
+
+    return res.json(payload);
   } catch (error) {
     console.error('[Server] Failed loading site data:', error?.message || error);
     return res.status(500).json({ error: 'Unable to load site data.' });
@@ -1935,4 +2129,7 @@ app.use((_req, res) => {
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`Server listening on http://0.0.0.0:${PORT}`);
+  if (hasSupabase) {
+    void syncPublicSnapshot();
+  }
 });
