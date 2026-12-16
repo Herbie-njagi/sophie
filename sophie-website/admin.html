@@ -712,7 +712,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--red);box
 const $ = id => document.getElementById(id);
 
 // Token kept strictly in memory (never stored in localStorage/sessionStorage)
-let adminToken = null;
+let adminToken = localStorage.getItem("sws_admin_token") || null;
 let authNeedsSetup = false;
 let siteState = { contents: {}, contacts: {}, gallery: [], socialLinks: [], tours: [], adverts: [], trendPosts: [] };
 let editingGalleryId = null;
@@ -768,6 +768,7 @@ async function api(url, options = {}) {
       err.isAuthError = true;
       const wasLoggedIn = Boolean(adminToken || !$("portalSection").hidden);
       adminToken = null;
+      localStorage.removeItem("sws_admin_token");
       if (wasLoggedIn && !$("portalSection").hidden) {
         showAuthGate();
       }
@@ -821,13 +822,19 @@ async function initAuth() {
     const status = await api("/api/admin/status");
     authNeedsSetup = Boolean(status.needsSetup);
     if (status.authenticated) {
-      if (status.token) adminToken = status.token;
+      if (status.token && !adminToken) {
+        adminToken = status.token;
+        localStorage.setItem("sws_admin_token", status.token);
+      }
       await showPortal();
     } else {
+      adminToken = null;
+      localStorage.removeItem("sws_admin_token");
       showAuthGate();
     }
   } catch (err) {
     adminToken = null;
+    localStorage.removeItem("sws_admin_token");
     showAuthGate(err.message || "Unable to load admin portal.");
   }
 }
@@ -849,10 +856,12 @@ $("authForm").onsubmit = async e => {
     const endpoint = authNeedsSetup ? "/api/admin/setup" : "/api/admin/login";
     const data = await api(endpoint, { method: "POST", body: JSON.stringify({ passcode }) });
     adminToken = data.token;
+    localStorage.setItem("sws_admin_token", data.token);
     authNeedsSetup = false;
     await showPortal();
   } catch (err) {
     adminToken = null;
+    localStorage.removeItem("sws_admin_token");
     $("authNotice").textContent = err.message;
     $("authNotice").hidden = false;
   } finally {
@@ -864,6 +873,7 @@ $("authForm").onsubmit = async e => {
 $("logoutBtn").onclick = async () => {
   try { await api("/api/admin/logout", { method: "POST" }); } catch {}
   adminToken = null;
+  localStorage.removeItem("sws_admin_token");
   showAuthGate();
 };
 
