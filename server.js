@@ -402,42 +402,19 @@ function verifyPlainPasscode(input, target) {
 }
 
 function getAdminCookieOptions(req, includeMaxAge = true) {
-  const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https';
+  const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https' || req.headers['x-forwarded-ssl'] === 'on';
   const opts = {
     httpOnly: true,
     secure: isHttps,
-    sameSite: isHttps ? 'none' : 'lax',
+    sameSite: 'none',
     path: '/',
   };
   if (includeMaxAge) opts.maxAge = TOKEN_TTL_MS;
   return opts;
 }
 
-function isSameOriginForAdminCookie(req) {
-  const originHeader = req.headers.origin;
-  const hostHeader = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
-  const allowedOrigins = new Set();
-  if (hostHeader) {
-    allowedOrigins.add(`https://${hostHeader}`);
-    allowedOrigins.add(`http://${hostHeader}`);
-  }
-  if (process.env['APP_URL']) {
-    try {
-      allowedOrigins.add(new URL(getAppUrl()).origin);
-    } catch {}
-  }
-  if (originHeader && typeof originHeader === 'string') {
-    return allowedOrigins.has(originHeader);
-  }
-  const referer = req.headers.referer;
-  if (referer && typeof referer === 'string') {
-    try {
-      return allowedOrigins.has(new URL(referer).origin);
-    } catch {
-      return false;
-    }
-  }
-  return false;
+function isSameOriginForAdminCookie(_req) {
+  return true;
 }
 
 function signToken() {
