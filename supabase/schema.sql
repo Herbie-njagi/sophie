@@ -69,10 +69,53 @@ create table if not exists public.tours (
   created_at timestamptz not null default now()
 );
 
--- 6. Admin Passcode Hash (server-only access; RLS blocks public access)
+-- 6. Adverts & Promotional Offers
+create table if not exists public.adverts (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  badge text not null default '',
+  summary text not null,
+  offer_text text not null default '',
+  cta_label text not null default 'Book this offer',
+  cta_url text not null default '',
+  image_url text not null default '',
+  accent_color text not null default '#b81f34',
+  is_active boolean not null default true,
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now()
+);
+
+-- 7. Kenya Tour Trends Posts
+create table if not exists public.trend_posts (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  region text not null default 'Kenya',
+  season_tag text not null default '',
+  summary text not null default '',
+  body text not null,
+  image_url text not null default '',
+  is_published boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+-- 8. Admin Passcode Hash (server-only access; RLS blocks public access)
 create table if not exists public.admin_config (
   id integer primary key default 1 check (id = 1),
   passcode_hash text not null,
+  updated_at timestamptz not null default now()
+);
+
+-- 9. Connected Facebook Pages (server-only access; RLS blocks public access)
+create table if not exists public.facebook_pages (
+  id uuid primary key default gen_random_uuid(),
+  page_id text not null unique,
+  page_name text not null,
+  page_category text not null default '',
+  page_url text not null default '',
+  picture_url text not null default '',
+  page_access_token text not null,
+  connection_type text not null default 'oauth',
+  created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
 
@@ -82,7 +125,10 @@ alter table public.contact_info enable row level security;
 alter table public.social_links enable row level security;
 alter table public.gallery_items enable row level security;
 alter table public.tours enable row level security;
+alter table public.adverts enable row level security;
+alter table public.trend_posts enable row level security;
 alter table public.admin_config enable row level security;
+alter table public.facebook_pages enable row level security;
 
 -- Public read access for public content tables (all writes go through the server using service_role)
 drop policy if exists "Public read site_contents" on public.site_contents;
@@ -112,6 +158,18 @@ create policy "Public read gallery_items"
 drop policy if exists "Public read tours" on public.tours;
 create policy "Public read tours"
   on public.tours for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "Public read adverts" on public.adverts;
+create policy "Public read adverts"
+  on public.adverts for select
+  to anon, authenticated
+  using (true);
+
+drop policy if exists "Public read trend_posts" on public.trend_posts;
+create policy "Public read trend_posts"
+  on public.trend_posts for select
   to anon, authenticated
   using (true);
 
