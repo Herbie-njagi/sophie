@@ -14,8 +14,9 @@ img{max-width:100%}
 :root{--bg:#f4f6f8;--card:#fff;--fg:#17203a;--muted:#545d75;--line:#d9dee8;--red:#b81f34;--sun:#ffb81c;--night:#17203a;--on-night:#f4f6f8;
 --ease:cubic-bezier(0.16,1,0.3,1);
 --display:"Bricolage Grotesque",system-ui,sans-serif;--body:"Figtree",system-ui,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1426;--card:#19213a;--fg:#eef1f7;--muted:#aab2c8;--line:#303a58;--red:#e0485c;--night:#080c19;color-scheme:dark}}
+@media (prefers-color-scheme:dark) and (min-width:769px){:root:not([data-theme="light"]){--bg:#0e1426;--card:#19213a;--fg:#eef1f7;--muted:#aab2c8;--line:#303a58;--red:#e0485c;--night:#080c19;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#0e1426;--card:#19213a;--fg:#eef1f7;--muted:#aab2c8;--line:#303a58;--red:#e0485c;--night:#080c19;color-scheme:dark}
+@media (max-width:768px){:root{--bg:#f4f6f8;--card:#fff;--fg:#17203a;--muted:#545d75;--line:#d9dee8;--red:#b81f34;--sun:#ffb81c;--night:#17203a;--on-night:#f4f6f8;color-scheme:light}}
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--fg);font:400 16px/1.6 var(--body);overflow-x:hidden}
 *{box-sizing:border-box}
@@ -23,19 +24,29 @@ body{background:var(--bg);color:var(--fg);font:400 16px/1.6 var(--body);overflow
 h1,h2,h3{font-family:var(--display);line-height:1.08;text-wrap:balance;margin:0}
 h2{font-size:clamp(1.8rem,4vw,2.6rem);font-weight:800}
 h3{font-size:1.3rem;font-weight:600}
-nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-block:14px}
-.brand{font:800 1.25rem var(--display);letter-spacing:-.01em;text-decoration:none;color:var(--fg)}
-.nav-right{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
-.nav-links{display:flex;flex-wrap:wrap;align-items:center;gap:18px}
-.nav-links a{position:relative;color:var(--fg);text-decoration:none;font-weight:500;padding-block:4px;white-space:nowrap;transition:color .2s var(--ease)}
-.nav-links a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--red);border-radius:2px;transform:scaleX(0);transform-origin:left;transition:transform .24s var(--ease)}
-.nav-links a:hover,.nav-links a:focus-visible{color:var(--red)}
-.nav-links a:hover::after,.nav-links a:focus-visible::after{transform:scaleX(1)}
-.nav-links a.admin-link{color:var(--muted);font-size:.94rem}
+nav{position:relative;z-index:40;display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:14px}
+.brand{font:800 1.25rem var(--display);letter-spacing:-.01em;text-decoration:none;color:var(--fg);min-width:0}
+.nav-right{display:flex;align-items:center;gap:10px}
 .nav-socials{display:flex;align-items:center;gap:6px}
-.nav-social{width:36px;height:36px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--fg);display:inline-flex;align-items:center;justify-content:center;text-decoration:none;transition:transform .18s var(--ease),border-color .18s var(--ease),color .18s var(--ease),background-color .18s var(--ease)}
-.nav-social:hover,.nav-social:focus-visible{transform:translateY(-2px);border-color:var(--red);color:var(--red);background:color-mix(in srgb,var(--red) 8%,var(--card))}
+.nav-social{width:36px;height:36px;border-radius:999px;border:1.5px solid transparent;background:var(--card);color:#fff;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 3px 10px rgba(23,32,58,.12);transition:transform .18s var(--ease),box-shadow .18s var(--ease),filter .18s var(--ease)}
+.nav-social:hover,.nav-social:focus-visible{transform:translateY(-2px) scale(1.04);box-shadow:0 6px 16px rgba(23,32,58,.2);filter:brightness(1.07)}
 .nav-social svg{width:17px;height:17px}
+.brand-facebook{background:#1877f2;border-color:#1877f2;color:#fff}
+.brand-instagram{background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285aeb 90%);border-color:transparent;color:#fff}
+.brand-x{background:#0f1419;border-color:rgba(255,255,255,.22);color:#fff}
+.brand-youtube{background:#ff0000;border-color:#ff0000;color:#fff}
+.brand-tiktok{background:#010101;border-color:#25f4ee;color:#fff}
+.brand-tripadvisor{background:#00af87;border-color:#00af87;color:#fff}
+.brand-website{background:#0f6f86;border-color:#0f6f86;color:#fff}
+.nav-menu-wrap{position:relative}
+.nav-dots-btn{width:40px;height:40px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--fg);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:transform .18s var(--ease),border-color .18s var(--ease),color .18s var(--ease),background-color .18s var(--ease)}
+.nav-dots-btn:hover,.nav-dots-btn:focus-visible,.nav-dots-btn[aria-expanded="true"]{border-color:var(--red);color:var(--red);background:color-mix(in srgb,var(--red) 8%,var(--card))}
+.nav-dots-btn svg{width:20px;height:20px;display:block}
+.nav-dropdown{position:absolute;right:0;top:calc(100% + 8px);min-width:210px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:0 16px 36px rgba(23,32,58,.16);display:grid;gap:2px;z-index:45;animation:riseIn .18s var(--ease)}
+.nav-dropdown a{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:10px;color:var(--fg);text-decoration:none;font-weight:600;font-size:.96rem;transition:background-color .15s var(--ease),color .15s var(--ease)}
+.nav-dropdown a:hover,.nav-dropdown a:focus-visible{background:color-mix(in srgb,var(--red) 9%,var(--bg));color:var(--red)}
+.nav-dropdown a.admin-link{margin-top:4px;padding-top:11px;border-top:1px solid var(--line);border-radius:0 0 10px 10px;color:var(--muted);font-size:.93rem}
+.nav-dropdown a.admin-link:hover,.nav-dropdown a.admin-link:focus-visible{color:var(--red)}
 .hero{position:relative;overflow:hidden}
 #scene{display:block;width:100%;height:clamp(135px,16vw,200px);animation:sceneIn .8s var(--ease) both}
 .canopy{transform-box:fill-box;transform-origin:center bottom;animation:breeze 7s ease-in-out infinite}
@@ -190,9 +201,10 @@ a.contact-value:hover,a.contact-value:focus-visible{color:var(--sun);border-colo
 .contact .btn.ghost{color:var(--on-night);border-color:#56618a}
 .contact .btn.ghost:hover{border-color:var(--on-night);box-shadow:0 8px 20px rgba(0,0,0,.28)}
 .socials{display:flex;flex-wrap:wrap;gap:8px}
-.social-link{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;border:1.5px solid #48537a;color:var(--on-night);text-decoration:none;font-weight:500;font-size:.88rem;transition:transform .18s var(--ease),border-color .18s var(--ease),background-color .18s var(--ease)}
+.social-link{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 6px;border-radius:999px;border:1.5px solid #48537a;color:var(--on-night);text-decoration:none;font-weight:500;font-size:.88rem;transition:transform .18s var(--ease),border-color .18s var(--ease),background-color .18s var(--ease)}
 .social-link:hover{transform:translateY(-2px);border-color:var(--sun);background:rgba(255,255,255,.06)}
-.social-link svg{width:15px;height:15px;flex-shrink:0}
+.social-badge{width:24px;height:24px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.social-badge svg{width:13px;height:13px}
 .reveal{opacity:0;transform:translateY(20px);transition:opacity .55s var(--ease),transform .55s var(--ease)}
 .reveal.in{opacity:1;transform:none}
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
@@ -210,10 +222,11 @@ a.contact-value:hover,a.contact-value:focus-visible{color:var(--sun);border-colo
 @keyframes pulseHighlight{0%{box-shadow:0 0 0 0 rgba(255,184,28,.55);border-color:var(--sun)}100%{box-shadow:0 0 0 10px rgba(255,184,28,0);border-color:var(--line)}}
 @media (max-width:680px){
   nav{padding-block:12px}
-  .nav-right{gap:8px 12px}
-  .nav-links{gap:6px 14px}
-  .nav-links a{min-height:40px;display:inline-flex;align-items:center;font-size:.95rem}
-  .nav-social{width:40px;height:40px}
+  .brand{font-size:clamp(1.05rem,4.4vw,1.25rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nav-right{gap:8px;flex-shrink:0}
+  .nav-social{width:38px;height:38px}
+  .nav-dots-btn{width:40px;height:40px}
+  .nav-dropdown a{min-height:44px}
   #scene{height:135px;min-height:0}
   .sky{top:8px}
   .sky label{padding:5px 12px;gap:8px;font-size:.78rem;max-width:calc(100vw - 24px)}
@@ -233,6 +246,12 @@ a.contact-value:hover,a.contact-value:focus-visible{color:var(--sun);border-colo
   .booking-row{flex-direction:column;align-items:flex-start;gap:2px}
   .booking-row dd{text-align:left}
 }
+@media (max-width:400px){
+  .nav-right{gap:6px}
+  .nav-socials{gap:4px}
+  .nav-social{width:35px;height:35px}
+  .nav-dots-btn{width:38px;height:38px}
+}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}
@@ -245,15 +264,24 @@ a.contact-value:hover,a.contact-value:focus-visible{color:var(--sun);border-colo
 <nav class="wrap">
   <a class="brand" href="/" id="brandName">Safari with Sophie</a>
   <div class="nav-right">
-    <div class="nav-links">
-      <a href="#tours">Tours</a>
-      <a href="#trends" id="navTrendsLink" hidden>Trends</a>
-      <a href="#gallery">Gallery</a>
-      <a href="#plan">Plan a trip</a>
-      <a href="#contact">Contact</a>
-      <a href="/admin" class="admin-link">Admin</a>
+    <div class="nav-socials" id="navSocials" aria-label="Social media links"></div>
+    <div class="nav-menu-wrap" id="navMenuWrap">
+      <button type="button" class="nav-dots-btn" id="navMenuBtn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="navDropdown">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <circle cx="12" cy="5" r="2.2"/>
+          <circle cx="12" cy="12" r="2.2"/>
+          <circle cx="12" cy="19" r="2.2"/>
+        </svg>
+      </button>
+      <div class="nav-dropdown" id="navDropdown" hidden role="menu" aria-label="Site navigation">
+        <a href="#tours" role="menuitem">Tours</a>
+        <a href="#trends" id="navTrendsLink" role="menuitem" hidden>Trends</a>
+        <a href="#gallery" role="menuitem">Gallery</a>
+        <a href="#plan" role="menuitem">Plan a trip</a>
+        <a href="#contact" role="menuitem">Contact</a>
+        <a href="/admin" class="admin-link" role="menuitem">Admin</a>
+      </div>
     </div>
-    <div class="nav-socials" id="navSocials" hidden aria-label="Social media links"></div>
   </div>
 </nav>
 
@@ -683,6 +711,17 @@ function renderGallery() {
   });
 }
 
+function socialBrandClass(platform) {
+  const p = (platform || "").toLowerCase();
+  if (p.includes("facebook")) return "brand-facebook";
+  if (p.includes("instagram")) return "brand-instagram";
+  if (p === "x" || p.includes("twitter")) return "brand-x";
+  if (p.includes("youtube")) return "brand-youtube";
+  if (p.includes("tiktok")) return "brand-tiktok";
+  if (p.includes("tripadvisor")) return "brand-tripadvisor";
+  return "brand-website";
+}
+
 function socialIconSvg(platform) {
   const ns = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(ns, "svg");
@@ -702,18 +741,24 @@ function socialIconSvg(platform) {
     const c = document.createElementNS(ns, "circle");
     c.setAttribute("cx", "12"); c.setAttribute("cy", "12"); c.setAttribute("r", "4");
     const d = document.createElementNS(ns, "circle");
-    d.setAttribute("cx", "17.5"); d.setAttribute("cy", "6.5"); d.setAttribute("r", "1");
+    d.setAttribute("cx", "17.5"); d.setAttribute("cy", "6.5"); d.setAttribute("r", "1.2");
+    d.setAttribute("fill", "currentColor");
+    d.setAttribute("stroke", "none");
     svg.append(r, c, d);
     return svg;
   }
   if (p.includes("facebook")) {
-    path.setAttribute("d", "M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z");
+    svg.setAttribute("fill", "currentColor");
+    svg.setAttribute("stroke", "none");
+    path.setAttribute("d", "M15 8h2.5V4.5H15a4 4 0 0 0-4 4V11H8.5v3.5H11V21h3.5v-6.5H17l.6-3.5h-3.1V8.5A.5.5 0 0 1 15 8z");
   } else if (p.includes("youtube")) {
     path.setAttribute("d", "M22 12s0-4.5-.6-6.2a2.8 2.8 0 0 0-2-2C17.6 3.2 12 3.2 12 3.2s-5.6 0-7.4.6a2.8 2.8 0 0 0-2 2C2 7.5 2 12 2 12s0 4.5.6 6.2a2.8 2.8 0 0 0 2 2c1.8.6 7.4.6 7.4.6s5.6 0 7.4-.6a2.8 2.8 0 0 0 2-2C22 16.5 22 12 22 12zM10 15V9l5 3-5 3z");
   } else if (p.includes("tiktok")) {
     path.setAttribute("d", "M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5");
   } else if (p === "x" || p.includes("twitter")) {
-    path.setAttribute("d", "M4 4l16 16M20 4L4 20");
+    svg.setAttribute("fill", "currentColor");
+    svg.setAttribute("stroke", "none");
+    path.setAttribute("d", "M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z");
   } else if (p.includes("tripadvisor")) {
     const c1 = document.createElementNS(ns, "circle");
     c1.setAttribute("cx", "8"); c1.setAttribute("cy", "14"); c1.setAttribute("r", "3.5");
@@ -735,29 +780,64 @@ function renderSocials() {
   wrap.textContent = "";
   navWrap.textContent = "";
   const valid = SOCIALS.filter(s => safeUrl(s.url, false));
+
   if (!valid.length) {
     wrap.hidden = true;
-    navWrap.hidden = true;
-    return;
+  } else {
+    wrap.hidden = false;
+    valid.forEach(s => {
+      const href = safeUrl(s.url, false);
+      const a = document.createElement("a");
+      a.className = "social-link";
+      a.href = href;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      const badge = document.createElement("span");
+      badge.className = `social-badge ${socialBrandClass(s.platform)}`;
+      badge.appendChild(socialIconSvg(s.platform));
+      a.appendChild(badge);
+      const span = document.createElement("span");
+      span.textContent = s.label || s.platform;
+      a.appendChild(span);
+      wrap.appendChild(a);
+    });
   }
-  wrap.hidden = false;
-  navWrap.hidden = false;
-  valid.forEach(s => {
-    const href = safeUrl(s.url, false);
 
-    const a = document.createElement("a");
-    a.className = "social-link";
-    a.href = href;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    a.appendChild(socialIconSvg(s.platform));
-    const span = document.createElement("span");
-    span.textContent = s.label || s.platform;
-    a.appendChild(span);
-    wrap.appendChild(a);
+  // Always show Facebook, Instagram, and X in the top-right corner near the three-dot menu
+  const pinnedPlatforms = ["Facebook", "Instagram", "X"];
+  const usedIds = new Set();
 
+  pinnedPlatforms.forEach(name => {
+    const match = valid.find(s => {
+      const p = (s.platform || "").toLowerCase();
+      if (name === "X") return p === "x" || p.includes("twitter");
+      return p.includes(name.toLowerCase());
+    });
     const navA = document.createElement("a");
-    navA.className = "nav-social";
+    navA.className = `nav-social ${socialBrandClass(name)}`;
+    if (match) {
+      usedIds.add(match);
+      const href = safeUrl(match.url, false);
+      const desc = match.label ? `${name}: ${match.label}` : name;
+      navA.href = href;
+      navA.target = "_blank";
+      navA.rel = "noopener noreferrer";
+      navA.setAttribute("aria-label", desc);
+      navA.title = desc;
+    } else {
+      navA.href = "#contact";
+      navA.setAttribute("aria-label", `${name} — follow or contact Sophie`);
+      navA.title = `${name} — connect in Admin or contact Sophie`;
+    }
+    navA.appendChild(socialIconSvg(name));
+    navWrap.appendChild(navA);
+  });
+
+  valid.forEach(s => {
+    if (usedIds.has(s)) return;
+    const href = safeUrl(s.url, false);
+    const navA = document.createElement("a");
+    navA.className = `nav-social ${socialBrandClass(s.platform)}`;
     navA.href = href;
     navA.target = "_blank";
     navA.rel = "noopener noreferrer";
@@ -767,6 +847,7 @@ function renderSocials() {
     navA.appendChild(socialIconSvg(s.platform));
     navWrap.appendChild(navA);
   });
+  navWrap.hidden = false;
 }
 
 function openPlannerWithNote(noteLine) {
@@ -1242,7 +1323,36 @@ $("copy").onclick = () => {
 
 $("lbClose").onclick = () => { $("lightbox").hidden = true; };
 $("lightbox").onclick = e => { if (e.target === $("lightbox")) $("lightbox").hidden = true; };
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("lightbox").hidden) $("lightbox").hidden = true; });
+
+function setNavMenuOpen(open) {
+  $("navDropdown").hidden = !open;
+  $("navMenuBtn").setAttribute("aria-expanded", String(open));
+}
+
+$("navMenuBtn").onclick = e => {
+  e.stopPropagation();
+  setNavMenuOpen($("navDropdown").hidden);
+};
+
+$("navDropdown").onclick = e => {
+  if (e.target.closest("a")) setNavMenuOpen(false);
+};
+
+document.addEventListener("click", e => {
+  if (!$("navDropdown").hidden && !$("navMenuWrap").contains(e.target)) {
+    setNavMenuOpen(false);
+  }
+});
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    if (!$("lightbox").hidden) $("lightbox").hidden = true;
+    if (!$("navDropdown").hidden) {
+      setNavMenuOpen(false);
+      $("navMenuBtn").focus();
+    }
+  }
+});
 
 const mix = (a, b, t) => "#" + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, "0")).join("");
 function sky() {
@@ -1307,6 +1417,7 @@ animateHeadline($("heroHeadline").textContent);
 populateTourSelect();
 renderTours();
 renderGallery();
+renderSocials();
 applyContacts();
 sky();
 hydrateFromServer();
