@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Plan a Kenya tour and contact your guide Sophie directly.">
+<title>Safari with Sophie</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+[hidden]{display:none!important}
+body{margin:0}
+img{max-width:100%}
+/* layout: scene hero, filterable tour grid, planner beside live message, contact band */
+:root{--bg:#f4f6f8;--card:#fff;--fg:#17203a;--muted:#545d75;--line:#d9dee8;--red:#b81f34;--sun:#ffb81c;--night:#17203a;--on-night:#f4f6f8;
+--display:"Bricolage Grotesque",system-ui,sans-serif;--body:"Figtree",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1426;--card:#19213a;--fg:#eef1f7;--muted:#aab2c8;--line:#303a58;--red:#e0485c;--night:#080c19;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1426;--card:#19213a;--fg:#eef1f7;--muted:#aab2c8;--line:#303a58;--red:#e0485c;--night:#080c19;color-scheme:dark}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font:400 16px/1.6 var(--body)}
+*{box-sizing:border-box}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);line-height:1.08;text-wrap:balance;margin:0}
+h2{font-size:clamp(1.8rem,4vw,2.6rem);font-weight:800}
+h3{font-size:1.3rem;font-weight:600}
+nav{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-block:14px}
+.brand{font:800 1.25rem var(--display)}
+nav a{color:var(--fg);text-decoration:none;font-weight:500;margin-left:18px}
+.hero{position:relative}
+#scene{display:block;width:100%;height:auto;min-height:280px}
+.intro{display:grid;gap:18px;padding-block:28px 8px}
+.intro h1{font-size:clamp(2.6rem,8vw,5rem);font-weight:800;letter-spacing:-.02em}
+.intro p{max-width:56ch;color:var(--muted);margin:0;font-size:1.1rem}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{font:700 1rem var(--body);border:2px solid transparent;border-radius:999px;padding:11px 22px;cursor:pointer;text-decoration:none;display:inline-block;background:var(--red);color:#fff;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:transparent;color:var(--fg);border-color:var(--line)}
+.sky{position:absolute;left:0;right:0;top:12px;display:flex;justify-content:center}
+.sky label{background:var(--night);color:var(--on-night);border-radius:999px;padding:6px 16px;display:flex;gap:10px;align-items:center;font-size:.85rem}
+input[type=range]{accent-color:var(--sun)}
+.check{height:18px;background:repeating-linear-gradient(90deg,transparent 0 18px,rgba(23,32,58,.75) 18px 24px,transparent 24px 30px,rgba(255,184,28,.9) 30px 33px,transparent 33px 48px),#b81f34}
+section{padding-block:56px}
+.chips{margin:18px 0 24px}
+.chip{font:500 .95rem var(--body);border:1.5px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:7px 16px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.tour{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.tour svg{display:block;width:100%;height:120px}
+.tour div{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.tour p{margin:0;color:var(--muted)}
+.tour small{font-weight:700;color:var(--red)}
+.tour button{margin-top:auto;align-self:flex-start}
+.plan{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));margin-top:24px}
+form{display:grid;gap:16px;min-width:0}
+label.f{display:grid;gap:4px;font-weight:700}
+input[type=text],input[type=date],select,textarea{font:400 1rem var(--body);color:var(--fg);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-width:0}
+.preview{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+#msg{white-space:pre-wrap;margin:0;overflow-wrap:anywhere}
+#status{color:var(--muted);font-size:.92rem;margin:0}
+.contact{background:var(--night);color:var(--on-night)}
+.contact .wrap{display:grid;gap:14px}
+.contact .btn.ghost{color:var(--on-night);border-color:#56618a}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+</style>
+</head>
+<body>
+
+<nav class="wrap"><span class="brand">Safari with Sophie</span><span><a href="#tours">Tours</a><a href="#plan">Plan a trip</a><a href="#contact">Contact</a></span></nav>
+
+<div class="hero">
+<svg id="scene" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Savanna with acacia trees and giraffes under a changing sky">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop id="s1" offset="0" stop-color="#3b3a78"/><stop id="s2" offset="1" stop-color="#ffb06a"/></linearGradient></defs>
+<rect width="1200" height="420" fill="url(#g)"/>
+<circle id="sun" cx="300" cy="200" r="46" fill="#ffd36b"/>
+<path id="h1" d="M0 300Q200 230 420 290T820 280T1200 260V420H0Z" fill="#7a4a63"/>
+<path id="h2" d="M0 350Q300 310 600 345T1200 330V420H0Z" fill="#3a2438"/>
+<g fill="#20152a" stroke="#20152a">
+<g transform="translate(930 345)"><path d="M-7 0L-3-90L-40-130M0-80L30-135M-2-60L-60-118" fill="none" stroke-width="8"/><path d="M-120-122Q-50-175 5-145Q70-180 125-132Q50-118 0-130Q-60-108-120-122Z"/></g>
+<g transform="translate(150 372) scale(.6)"><path d="M-6 0L0-100M0-80L-35-125M0-85L32-130" fill="none" stroke-width="10"/><path d="M-105-122Q0-185 110-125Q0-108-105-122Z"/></g>
+<g id="gir" transform="translate(690 350)"><path d="M-30-48L-34 0M-14-46L-12 0M16-46L14 0M30-50L36 0" fill="none" stroke-width="6"/><ellipse cx="0" cy="-55" rx="38" ry="18"/><path d="M18-62L52-138L64-134L38-50Z"/><path d="M50-140L76-134L74-124L52-126Z"/><path d="M55-138L53-150M62-137L63-149M-36-58L-46-28" fill="none" stroke-width="3"/></g>
+<g transform="translate(590 366) scale(.55)"><path d="M-30-48L-34 0M-14-46L-12 0M16-46L14 0M30-50L36 0" fill="none" stroke-width="7"/><ellipse cx="0" cy="-55" rx="38" ry="18"/><path d="M18-62L52-138L64-134L38-50Z"/><path d="M50-140L76-134L74-124L52-126Z"/></g>
+</g>
+</svg>
+<div class="sky"><label for="time"><span>Dawn</span><input type="range" id="time" min="0" max="100" value="15" aria-label="Time of day"><span>Dusk</span></label></div>
+</div>
+<div class="check" aria-hidden="true"></div>
+
+<header class="wrap intro">
+<h1>Karibu. See Kenya with Sophie.</h1>
+<p>Tell Sophie what you dream of seeing and she will help you plan it. You talk to your guide directly, from the first question to the last game drive.</p>
+<div class="row"><a class="btn" href="#plan">Plan my trip</a><a class="btn ghost" href="#tours">Browse tours</a></div>
+</header>
+
+<section id="tours" class="wrap">
+<h2>Pick your kind of adventure</h2>
+<div class="row chips" id="chips"></div>
+<div class="grid" id="grid"></div>
+</section>
+
+<section id="plan" class="wrap">
+<h2>Build your trip, then send it to Sophie</h2>
+<div class="plan">
+<form id="form">
+<label class="f" for="name">Your name<input type="text" id="name" autocomplete="name"></label>
+<label class="f" for="tour">Tour<select id="tour"></select></label>
+<label class="f" for="date">Arrival date<input type="date" id="date"></label>
+<label class="f" for="days"><span>Days: <output id="daysOut">3</output></span><input type="range" id="days" min="1" max="14" value="3"></label>
+<label class="f" for="people"><span>Travellers: <output id="peopleOut">2</output></span><input type="range" id="people" min="1" max="20" value="2"></label>
+<label class="f" for="notes">Anything she should know?<textarea id="notes" rows="3" placeholder="Children, photography, diet, mobility"></textarea></label>
+</form>
+<div class="preview">
+<h3>Your message</h3>
+<p id="msg"></p>
+<div class="row"><a class="btn" id="wa" target="_blank" rel="noopener">Send on WhatsApp</a><button class="btn ghost" id="copy" type="button">Copy message</button></div>
+<p id="status" role="status"></p>
+</div>
+</div>
+</section>
+
+<section id="contact" class="contact">
+<div class="wrap">
+<h2>Talk to Sophie</h2>
+<p>Ask about dates, routes or prices.</p>
+<p>WhatsApp: <strong id="showPhone"></strong><br>Email: <strong id="showEmail"></strong></p>
+<div class="row"><a class="btn" id="wa2" target="_blank" rel="noopener">Chat on WhatsApp</a><a class="btn ghost" id="mail">Email Sophie</a></div>
+</div>
+</section>
+<div class="check" aria-hidden="true"></div>
+
+<script>
+// EDIT ME: Sophie's details. WhatsApp number in international format, digits only, e.g. 2547XXXXXXXX
+const SOPHIE = { whatsapp: "", email: "" };
+
+const TOURS = [
+ {n:"Maasai Mara safari",t:"Wildlife",d:"3 to 4 days",x:"Big cats on open plains. The wildebeest migration usually passes between July and October.",c:["#f7a23b","#8a3b1f"]},
+ {n:"Amboseli elephants",t:"Wildlife",d:"2 to 3 days",x:"Large elephant herds, with Kilimanjaro behind them on a clear morning.",c:["#8fb8e8","#4a5a3a"]},
+ {n:"Nairobi in a day",t:"City and culture",d:"1 day",x:"Nairobi National Park, the Giraffe Centre and a local lunch.",c:["#b9a6e0","#3d3566"]},
+ {n:"Diani beach escape",t:"Coast",d:"3 to 5 days",x:"White sand, dhow sailing and Swahili cooking on the south coast.",c:["#7fe0dc","#0f6f86"]},
+ {n:"Lake Nakuru and rhinos",t:"Wildlife",d:"1 to 2 days",x:"A Rift Valley park known for rhinos and abundant birdlife.",c:["#f4a6b8","#2f5d6b"]},
+ {n:"Hell's Gate on two wheels",t:"Active",d:"1 day",x:"Cycle among zebra and walk the gorges near Lake Naivasha.",c:["#ffd27a","#a2452a"]}
+];
+const $ = id => document.getElementById(id);
+const art = c => `<svg viewBox="0 0 300 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="120" fill="${c[0]}"/><circle cx="225" cy="50" r="24" fill="#fff3c4"/><path d="M0 88Q70 40 150 82T300 70V120H0Z" fill="${c[1]}" opacity=".65"/><path d="M0 104Q90 80 180 100T300 96V120H0Z" fill="${c[1]}"/></svg>`;
+
+let filter = "All";
+function render(){
+  $("chips").innerHTML = ["All",...new Set(TOURS.map(t=>t.t))].map(k=>`<button type="button" class="chip" aria-pressed="${k===filter}" data-k="${k}">${k}</button>`).join("");
+  $("grid").innerHTML = TOURS.map((t,i)=>(filter==="All"||t.t===filter)?`<article class="tour">${art(t.c)}<div><small>${t.d}</small><h3>${t.n}</h3><p>${t.x}</p><button type="button" class="btn ghost" data-i="${i}">Ask about this tour</button></div></article>`:"").join("");
+}
+$("chips").onclick = e => { const k=e.target.dataset.k; if(k){filter=k;render();$("chips").querySelector(`[data-k="${k}"]`).focus();} };
+$("grid").onclick = e => { const i=e.target.dataset.i; if(i!==undefined){$("tour").value=TOURS[i].n;update();$("plan").scrollIntoView();} };
+$("tour").innerHTML = ["Not sure yet, please advise",...TOURS.map(t=>t.n)].map(n=>`<option>${n}</option>`).join("");
+
+const waUrl = text => `https://wa.me/${SOPHIE.whatsapp}?text=${encodeURIComponent(text)}`;
+function message(){
+  const d=+$("days").value, p=+$("people").value;
+  return [`Hello Sophie,`,``,`I'd like to plan a trip with you.`,`Tour: ${$("tour").value}`,`Arrival: ${$("date").value||"not decided"}`,`Length: ${d} ${d===1?"day":"days"}`,`Travellers: ${p}`,
+    $("notes").value.trim()&&`Notes: ${$("notes").value.trim()}`,``,$("name").value.trim()||"(your name)"].filter((x,i,a)=>x!==""||a[i-1]!=="").join("\n");
+}
+function update(){
+  $("daysOut").value=$("days").value; $("peopleOut").value=$("people").value;
+  $("msg").textContent=message();
+  if(SOPHIE.whatsapp) $("wa").href=waUrl(message());
+}
+$("form").oninput = update;
+$("form").onsubmit = e => e.preventDefault();
+$("copy").onclick = () => {
+  const fail = () => { getSelection().selectAllChildren($("msg")); $("status").textContent="Message selected. Press copy on your device."; };
+  try { navigator.clipboard.writeText(message()).then(()=>$("status").textContent="Message copied.", fail); } catch { fail(); }
+};
+
+$("showPhone").textContent = SOPHIE.whatsapp ? "+"+SOPHIE.whatsapp : "number coming soon";
+$("showEmail").textContent = SOPHIE.email || "address coming soon";
+if(SOPHIE.whatsapp) $("wa2").href = waUrl("Hello Sophie, I have a question about a tour.");
+else { $("wa").hidden = $("wa2").hidden = true; $("status").textContent="WhatsApp sending switches on once Sophie's number is added. You can copy the message for now."; }
+if(SOPHIE.email) $("mail").href = "mailto:"+SOPHIE.email; else $("mail").hidden = true;
+
+const mix=(a,b,t)=>"#"+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,"0")).join("");
+function sky(){
+  const v=$("time").value/100, pick=(a,b,c)=>v<.5?mix(a,b,v*2):mix(b,c,v*2-1);
+  $("s1").setAttribute("stop-color",pick("#3b3a78","#3f8fd2","#2b1f55"));
+  $("s2").setAttribute("stop-color",pick("#ffb06a","#cdeaff","#f2603b"));
+  $("sun").setAttribute("cx",150+v*900); $("sun").setAttribute("cy",250-Math.sin(v*Math.PI)*150);
+  $("h1").setAttribute("fill",pick("#7a4a63","#b98a45","#6b2f4a"));
+  $("h2").setAttribute("fill",pick("#3a2438","#6d5a2a","#2e1730"));
+}
+$("time").oninput=sky;
+render(); update(); sky();
+</script>
+
+</body>
+</html>
