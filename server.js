@@ -50,7 +50,7 @@ const supabase = hasSupabase
     })
   : null;
 
-const TOKEN_TTL_MS = 20 * 60 * 1000;
+const TOKEN_MAX_AGE_MS = 10 * 365 * 24 * 60 * 60 * 1000;
 const ADMIN_COOKIE_NAME = 'sws_admin_session';
 const revokedTokens = new Set();
 
@@ -409,7 +409,7 @@ function getAdminCookieOptions(req, includeMaxAge = true) {
     sameSite: 'none',
     path: '/',
   };
-  if (includeMaxAge) opts.maxAge = TOKEN_TTL_MS;
+  if (includeMaxAge) opts.maxAge = TOKEN_MAX_AGE_MS;
   return opts;
 }
 
@@ -443,8 +443,7 @@ function verifyTokenString(rawToken) {
   }
   try {
     const payload = JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
-    if (!payload || payload.role !== 'admin' || typeof payload.exp !== 'number') return null;
-    if (payload.exp <= Date.now()) return null;
+    if (!payload || payload.role !== 'admin') return null;
     if (revokedTokens.has(payload.jti)) return null;
     return payload;
   } catch {
