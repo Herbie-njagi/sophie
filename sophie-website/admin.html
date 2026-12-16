@@ -759,23 +759,34 @@ async function api(url, options = {}) {
   if (adminToken) {
     headers["Authorization"] = `Bearer ${adminToken}`;
   }
-  const res = await fetch(url, { credentials: "include", ...options, headers });
+  const res = await fetch(url, { credentials: "include", cache: "no-store", ...options, headers });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    if (res.status === 401 && adminToken) {
+    const err = new Error(data.error || "Request failed.");
+    const isAuthEndpoint = url === "/api/admin/login" || url === "/api/admin/setup";
+    if (res.status === 401 && !isAuthEndpoint) {
+      err.isAuthError = true;
+      const wasLoggedIn = Boolean(adminToken || !$("portalSection").hidden);
       adminToken = null;
-      showAuthGate();
+      if (wasLoggedIn && !$("portalSection").hidden) {
+        showAuthGate("Your admin session expired. Please sign in again.");
+      }
     }
-    throw new Error(data.error || "Request failed.");
+    throw err;
   }
   return data;
 }
 
-function showAuthGate() {
+function showAuthGate(noticeMsg = "") {
   $("portalSection").hidden = true;
   $("logoutBtn").hidden = true;
   $("authSection").hidden = false;
-  $("authNotice").hidden = true;
+  if (noticeMsg) {
+    $("authNotice").textContent = noticeMsg;
+    $("authNotice").hidden = false;
+  } else {
+    $("authNotice").hidden = true;
+  }
   $("passcodeInput").value = "";
   $("passcodeConfirm").value = "";
 
@@ -799,10 +810,10 @@ function showAuthGate() {
 }
 
 async function showPortal() {
+  await loadSiteData();
   $("authSection").hidden = true;
   $("portalSection").hidden = false;
   $("logoutBtn").hidden = false;
-  await loadSiteData();
 }
 
 async function initAuth() {
@@ -810,14 +821,14 @@ async function initAuth() {
     const status = await api("/api/admin/status");
     authNeedsSetup = Boolean(status.needsSetup);
     if (status.authenticated) {
+      if (status.token) adminToken = status.token;
       await showPortal();
     } else {
       showAuthGate();
     }
   } catch (err) {
-    showAuthGate();
-    $("authNotice").textContent = err.message;
-    $("authNotice").hidden = false;
+    adminToken = null;
+    showAuthGate(err.message || "Unable to load admin portal.");
   }
 }
 
@@ -832,6 +843,8 @@ $("authForm").onsubmit = async e => {
   }
 
   $("authSubmit").disabled = true;
+  const origLabel = $("authSubmit").textContent;
+  $("authSubmit").textContent = "Signing in...";
   try {
     const endpoint = authNeedsSetup ? "/api/admin/setup" : "/api/admin/login";
     const data = await api(endpoint, { method: "POST", body: JSON.stringify({ passcode }) });
@@ -839,10 +852,12 @@ $("authForm").onsubmit = async e => {
     authNeedsSetup = false;
     await showPortal();
   } catch (err) {
+    adminToken = null;
     $("authNotice").textContent = err.message;
     $("authNotice").hidden = false;
   } finally {
     $("authSubmit").disabled = false;
+    $("authSubmit").textContent = origLabel;
   }
 };
 
@@ -869,7 +884,9 @@ async function loadSiteData() {
   let fbSchemaNeedsUpdate = false;
   try {
     fbSchemaNeedsUpdate = await loadFacebookData();
-  } catch {}
+  } catch (err) {
+    if (err?.isAuthError) throw err;
+  }
   $("schemaNotice").hidden = !(data.schemaNeedsUpdate || fbSchemaNeedsUpdate);
   fillContentsForm();
   fillContactsForm();

@@ -1,5 +1,6 @@
 import express from 'express';
 import path from 'path';
+import os from 'os';
 import fs from 'fs/promises';
 import fsSync from 'fs';
 import crypto from 'crypto';
@@ -20,7 +21,27 @@ const publicSnapshotPath = path.join(staticDir, 'site-data.json');
 const SUPABASE_URL = (process.env['SUPABASE_URL'] || '').trim();
 const SUPABASE_SERVICE_ROLE_KEY = (process.env['SUPABASE_SERVICE_ROLE_KEY'] || '').trim();
 const ENV_ADMIN_PASSCODE = (process.env['ADMIN_PASSCODE'] || '').trim();
-const SESSION_SECRET = (process.env['SESSION_SECRET'] || '').trim() || crypto.randomBytes(32).toString('hex');
+
+function resolveSessionSecret() {
+  const explicit = (process.env['SESSION_SECRET'] || '').trim();
+  if (explicit) return explicit;
+  const sharedMaterial = [SUPABASE_SERVICE_ROLE_KEY, ENV_ADMIN_PASSCODE].filter(Boolean).join('|');
+  if (sharedMaterial) {
+    return crypto.createHmac('sha256', 'safari-with-sophie-session-v1').update(sharedMaterial).digest('hex');
+  }
+  const secretFile = path.join(os.tmpdir(), 'safari-with-sophie-session.secret');
+  try {
+    const existing = fsSync.readFileSync(secretFile, 'utf8').trim();
+    if (existing.length >= 32) return existing;
+  } catch {}
+  const generated = crypto.randomBytes(32).toString('hex');
+  try {
+    fsSync.writeFileSync(secretFile, generated, { mode: 0o600 });
+  } catch {}
+  return generated;
+}
+
+const SESSION_SECRET = resolveSessionSecret();
 
 const hasSupabase = Boolean(SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY);
 const supabase = hasSupabase
@@ -30,6 +51,7 @@ const supabase = hasSupabase
   : null;
 
 const TOKEN_TTL_MS = 12 * 60 * 60 * 1000;
+const ADMIN_COOKIE_NAME = 'sws_admin_session';
 const revokedTokens = new Set();
 
 const DEFAULT_CONTENTS = {
@@ -379,6 +401,45 @@ function verifyPlainPasscode(input, target) {
   return crypto.timingSafeEqual(a, b);
 }
 
+function getAdminCookieOptions(req, includeMaxAge = true) {
+  const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https';
+  const opts = {
+    httpOnly: true,
+    secure: isHttps,
+    sameSite: isHttps ? 'none' : 'lax',
+    path: '/',
+  };
+  if (includeMaxAge) opts.maxAge = TOKEN_TTL_MS;
+  return opts;
+}
+
+function isSameOriginForAdminCookie(req) {
+  const originHeader = req.headers.origin;
+  const hostHeader = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
+  const allowedOrigins = new Set();
+  if (hostHeader) {
+    allowedOrigins.add(`https://${hostHeader}`);
+    allowedOrigins.add(`http://${hostHeader}`);
+  }
+  if (process.env['APP_URL']) {
+    try {
+      allowedOrigins.add(new URL(getAppUrl()).origin);
+    } catch {}
+  }
+  if (originHeader && typeof originHeader === 'string') {
+    return allowedOrigins.has(originHeader);
+  }
+  const referer = req.headers.referer;
+  if (referer && typeof referer === 'string') {
+    try {
+      return allowedOrigins.has(new URL(referer).origin);
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
+
 function signToken() {
   const payload = {
     role: 'admin',
@@ -391,11 +452,9 @@ function signToken() {
   return `${body}.${sig}`;
 }
 
-function verifyToken(authHeader) {
-  if (!authHeader || typeof authHeader !== 'string' || !authHeader.startsWith('Bearer ')) {
-    return null;
-  }
-  const token = authHeader.slice(7).trim();
+function verifyTokenString(rawToken) {
+  if (!rawToken || typeof rawToken !== 'string') return null;
+  const token = rawToken.trim();
   const parts = token.split('.');
   if (parts.length !== 2) return null;
   const [body, sig] = parts;
@@ -416,12 +475,32 @@ function verifyToken(authHeader) {
   }
 }
 
+function verifyRequestAdmin(req) {
+  const authHeader = req.headers.authorization;
+  if (authHeader && typeof authHeader === 'string' && authHeader.startsWith('Bearer ')) {
+    const payload = verifyTokenString(authHeader.slice(7));
+    if (payload) return { payload, token: authHeader.slice(7).trim(), authType: 'bearer' };
+  }
+  const cookieToken = req.cookies?.[ADMIN_COOKIE_NAME];
+  if (cookieToken) {
+    const payload = verifyTokenString(cookieToken);
+    if (payload) return { payload, token: cookieToken, authType: 'cookie' };
+  }
+  return null;
+}
+
 function requireAdmin(req, res, next) {
-  const payload = verifyToken(req.headers.authorization);
-  if (!payload) {
+  res.setHeader('Cache-Control', 'no-store');
+  const verified = verifyRequestAdmin(req);
+  if (!verified) {
     return res.status(401).json({ error: 'Admin sign-in required.' });
   }
-  req.adminSession = payload;
+  const isMutation =
+    req.method === 'POST' || req.method === 'PUT' || req.method === 'PATCH' || req.method === 'DELETE';
+  if (verified.authType === 'cookie' && isMutation && !isSameOriginForAdminCookie(req)) {
+    return res.status(403).json({ error: 'Forbidden origin.' });
+  }
+  req.adminSession = verified.payload;
   next();
 }
 
@@ -558,7 +637,8 @@ app.get('/api/media/:id', (req, res) => {
 
 // Public site data (returns drafts/inactive items only to authenticated admin callers)
 app.get('/api/site', async (req, res) => {
-  const isAdmin = Boolean(verifyToken(req.headers.authorization));
+  res.setHeader('Cache-Control', 'no-store');
+  const isAdmin = Boolean(verifyRequestAdmin(req));
 
   if (!supabase) {
     return res.json({
@@ -659,14 +739,17 @@ app.get('/api/site', async (req, res) => {
 
 // Admin auth status
 app.get('/api/admin/status', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
   try {
     const storedHash = ENV_ADMIN_PASSCODE ? null : await getStoredPasscodeHash();
     const needsSetup = !ENV_ADMIN_PASSCODE && !storedHash;
-    const authenticated = Boolean(verifyToken(req.headers.authorization));
+    const verified = verifyRequestAdmin(req);
+    const authenticated = Boolean(verified);
     return res.json({
       needsSetup,
       authenticated,
       supabaseConfigured: hasSupabase,
+      ...(verified ? { token: verified.token } : {}),
     });
   } catch (error) {
     return handleStorageError(res, error, 'Unable to check admin status.');
@@ -675,6 +758,7 @@ app.get('/api/admin/status', async (req, res) => {
 
 // One-time first-run passcode setup when ADMIN_PASSCODE env var is not configured
 app.post('/api/admin/setup', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
   if (ENV_ADMIN_PASSCODE) {
     return res.status(409).json({ error: 'Admin passcode is managed by environment configuration.' });
   }
@@ -692,6 +776,7 @@ app.post('/api/admin/setup', async (req, res) => {
     const hash = hashPasscode(passcodeCheck.value);
     await saveStoredPasscodeHash(hash);
     const token = signToken();
+    res.cookie(ADMIN_COOKIE_NAME, token, getAdminCookieOptions(req, true));
     return res.status(201).json({ token });
   } catch (error) {
     return handleStorageError(res, error, 'Unable to save admin passcode.');
@@ -700,6 +785,7 @@ app.post('/api/admin/setup', async (req, res) => {
 
 // Admin login
 app.post('/api/admin/login', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
   const passcodeCheck = cleanStr(req.body?.passcode, 128, true);
   if (passcodeCheck.error) return res.status(400).json({ error: 'Passcode is required.' });
 
@@ -720,6 +806,7 @@ app.post('/api/admin/login', async (req, res) => {
     }
 
     const token = signToken();
+    res.cookie(ADMIN_COOKIE_NAME, token, getAdminCookieOptions(req, true));
     return res.json({ token });
   } catch (error) {
     return handleStorageError(res, error, 'Unable to verify passcode.');
@@ -728,6 +815,7 @@ app.post('/api/admin/login', async (req, res) => {
 
 app.post('/api/admin/logout', requireAdmin, (req, res) => {
   revokedTokens.add(req.adminSession.jti);
+  res.clearCookie(ADMIN_COOKIE_NAME, getAdminCookieOptions(req, false));
   res.json({ ok: true });
 });
 
