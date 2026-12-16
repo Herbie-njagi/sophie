@@ -50,7 +50,7 @@ const supabase = hasSupabase
     })
   : null;
 
-const TOKEN_TTL_MS = 12 * 60 * 60 * 1000;
+const TOKEN_TTL_MS = 20 * 60 * 1000;
 const ADMIN_COOKIE_NAME = 'sws_admin_session';
 const revokedTokens = new Set();
 
