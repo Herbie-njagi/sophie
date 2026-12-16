@@ -885,7 +885,7 @@ async function loadSiteData() {
   try {
     fbSchemaNeedsUpdate = await loadFacebookData();
   } catch (err) {
-    if (err?.isAuthError) throw err;
+    console.warn("Facebook data load skipped:", err?.message || err);
   }
   $("schemaNotice").hidden = !(data.schemaNeedsUpdate || fbSchemaNeedsUpdate);
   fillContentsForm();
